@@ -1,4 +1,5 @@
 mod api;
+mod auth;
 mod catalog;
 
 use std::{env, time::Duration};
