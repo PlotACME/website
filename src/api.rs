@@ -8,8 +8,9 @@ use axum::{
     Json, Router,
     extract::{Path, Query, State},
     http::StatusCode,
-    routing::get,
+    routing::{get, post},
 };
+use axum_login::AuthManagerLayerBuilder;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tokio::sync::RwLock;
@@ -18,9 +19,13 @@ use tower_http::{
     services::{ServeDir, ServeFile},
     trace::TraceLayer,
 };
+use tower_sessions::{MemoryStore, SessionManagerLayer, cookie::SameSite};
 
-use crate::catalog::{
-    CatalogResponse, Product, categories_for, filter_and_sort, parse_catalog, sample_products,
+use crate::{
+    auth,
+    catalog::{
+        CatalogResponse, Product, categories_for, filter_and_sort, parse_catalog, sample_products,
+    },
 };
 
 const CATALOG_CACHE_SECONDS: u64 = 60;
@@ -30,6 +35,7 @@ pub struct AppState {
     client: reqwest::Client,
     products_api_url: Option<String>,
     db: Option<Arc<tokio_postgres::Client>>,
+    auth: auth::AuthBackend,
     catalog: Arc<RwLock<Option<CachedCatalog>>>,
 }
 
@@ -64,10 +70,21 @@ impl AppState {
         products_api_url: Option<String>,
         db: Option<Arc<tokio_postgres::Client>>,
     ) -> Self {
+        let user_store = match &db {
+            Some(db) => auth::UserStore::from_database(db.clone()),
+            None => {
+                tracing::warn!(
+                    "DATABASE_URL is not set; authentication users are stored in memory"
+                );
+                auth::UserStore::in_memory()
+            }
+        };
+
         Self {
             client,
             products_api_url,
             db,
+            auth: auth::AuthBackend::new(user_store),
             catalog: Arc::new(RwLock::new(None)),
         }
     }
@@ -177,6 +194,11 @@ pub async fn connect_database(url: &str) -> Option<Arc<tokio_postgres::Client>> 
         return None;
     }
 
+    if let Err(error) = auth::ensure_schema(&client).await {
+        tracing::warn!(%error, "could not create the users table");
+        return None;
+    }
+
     Some(Arc::new(client))
 }
 
@@ -257,7 +279,8 @@ async fn health(State(state): State<AppState>) -> Json<Value> {
     Json(serde_json::json!({
         "status": "ok",
         "productsApi": state.products_api_url.is_some(),
-        "catalogCache": state.db.is_some()
+        "catalogCache": state.db.is_some(),
+        "userStore": if state.auth.store().is_persistent() { "postgres" } else { "memory" }
     }))
 }
 
@@ -275,12 +298,31 @@ pub fn router(state: AppState) -> Router {
     let index_file = format!("{static_dir}/index.html");
     let static_files = ServeDir::new(static_dir).fallback(ServeFile::new(index_file));
 
+    let secure_cookie = env::var("SESSION_COOKIE_SECURE")
+        .map(|value| {
+            matches!(
+                value.trim().to_ascii_lowercase().as_str(),
+                "1" | "true" | "yes"
+            )
+        })
+        .unwrap_or(false);
+    let session_layer = SessionManagerLayer::new(MemoryStore::default())
+        .with_secure(secure_cookie)
+        .with_same_site(SameSite::Lax)
+        .with_http_only(true);
+    let auth_layer = AuthManagerLayerBuilder::new(state.auth.clone(), session_layer).build();
+
     Router::new()
         .route("/api/health", get(health))
         .route("/api/products", get(list_products))
         .route("/api/products/{id}", get(get_product))
+        .route("/api/auth/session", get(auth::session))
+        .route("/api/auth/login", post(auth::login))
+        .route("/api/auth/register", post(auth::register))
+        .route("/api/auth/logout", post(auth::logout))
         .route("/api/{*path}", get(api_not_found))
         .fallback_service(static_files)
+        .layer(auth_layer)
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())
         .with_state(state)
