@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9eee4"/>
+      <stop offset="1" stop-color="#cbd4c1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#f7faf3" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#f7faf3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="300" r="230" fill="url(#glow)"/>
+  <circle cx="655" cy="132" r="58" fill="#ffffff" opacity="0.28"/>
+  <circle cx="122" cy="470" r="88" fill="#ffffff" opacity="0.18"/>
+
+  <g fill="none" stroke="#3d453b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M208 318c68-44 128 44 196 0s126 44 194 0v112c-68 44-128-44-196 0s-126-44-194 0z" fill="#fbfcf8" fill-opacity="0.88"/>
+    <path d="M208 252c68-44 128 44 196 0s126 44 194 0" stroke="#f97316" stroke-width="15"/>
+    <path d="M208 384c68-44 128 44 196 0s126 44 194 0"/>
+    <path d="M252 424l-30 46M324 424l-30 46M540 424l30 46M612 424l30 46" stroke="#8ca17c" stroke-width="10"/>
+  </g>
+</svg>

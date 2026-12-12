@@ -1,0 +1,101 @@
+[
+  {
+    "id": "acme-tote-01",
+    "name": "Everyday Tote",
+    "description": "A sturdy, unbleached cotton tote with reinforced handles and room for the daily essentials.",
+    "category": "Everyday Goods",
+    "price": 48,
+    "currency": "USD",
+    "image_url": "/products/everyday-tote.svg",
+    "stock": 24,
+    "rating": 4.8
+  },
+  {
+    "id": "acme-mug-02",
+    "name": "Stoneware Mug",
+    "description": "Hand-glazed stoneware with a comfortable handle and a warm, speckled finish.",
+    "category": "Everyday Goods",
+    "price": 22,
+    "currency": "USD",
+    "image_url": "/products/stoneware-mug.svg",
+    "stock": 64,
+    "rating": 4.9
+  },
+  {
+    "id": "acme-throw-03",
+    "name": "Linen Throw",
+    "description": "A lightweight, breathable linen throw woven in a soft natural palette.",
+    "category": "Everyday Goods",
+    "price": 89,
+    "currency": "USD",
+    "image_url": "/products/linen-throw.svg",
+    "stock": 12,
+    "rating": 4.7
+  },
+  {
+    "id": "acme-multitool-04",
+    "name": "Pocket Multitool",
+    "description": "Ten essential tools in a compact stainless-steel frame that fits in your pocket.",
+    "category": "Vehicles & Gadgets",
+    "price": 54,
+    "currency": "USD",
+    "image_url": "/products/pocket-multitool.svg",
+    "stock": 38,
+    "rating": 4.6
+  },
+  {
+    "id": "acme-powerbank-05",
+    "name": "Solar Power Bank",
+    "description": "A rugged 20,000 mAh power bank with fold-out solar charging panels for off-grid days.",
+    "category": "Vehicles & Gadgets",
+    "price": 79,
+    "currency": "USD",
+    "image_url": "/products/solar-power-bank.svg",
+    "stock": 17,
+    "rating": 4.5
+  },
+  {
+    "id": "acme-dashcam-06",
+    "name": "Compact Dash Cam",
+    "description": "A discreet 1440p dash cam with night vision and reliable loop recording.",
+    "category": "Vehicles & Gadgets",
+    "price": 129,
+    "currency": "USD",
+    "image_url": "/products/compact-dash-cam.svg",
+    "stock": 9,
+    "rating": 4.4
+  },
+  {
+    "id": "acme-flares-07",
+    "name": "Signal Flare Pack",
+    "description": "A weatherproof three-pack of long-burning signal flares for outdoor safety.",
+    "category": "Explosives & Weapons",
+    "price": 34,
+    "currency": "USD",
+    "image_url": "/products/signal-flares.svg",
+    "stock": 45,
+    "rating": 4.7
+  },
+  {
+    "id": "acme-case-08",
+    "name": "Range Safety Case",
+    "description": "A lockable, impact-resistant case sized for tools and range accessories.",
+    "category": "Explosives & Weapons",
+    "price": 67,
+    "currency": "USD",
+    "image_url": "/products/range-case.svg",
+    "stock": 21,
+    "rating": 4.6
+  },
+  {
+    "id": "acme-compass-09",
+    "name": "Precision Compass",
+    "description": "A luminous, shock-resistant compass with a machined aluminum bezel.",
+    "category": "Explosives & Weapons",
+    "price": 42,
+    "currency": "USD",
+    "image_url": "/products/precision-compass.svg",
+    "stock": 30,
+    "rating": 4.8
+  }
+]
