@@ -1,0 +1,25 @@
+schema = 1
+
+[tools]
+rust = "1.99.1"
+node = "22.23.2"
+
+[services.products_api]
+protocol = "rest"
+port = 8080
+environment_variables = ["PRODUCTS_API_URL"]
+
+[services.db]
+protocol = "postgres"
+environment_variables = ["DATABASE_URL"]
+
+[server]
+protocol = "http"
+port = 3000
+
+[tasks]
+install = "cargo fetch && npm --prefix web ci"
+build = "npm --prefix web run build && cargo build --release"
+start = "scripts/start.sh"
+check = "cargo fmt --check && cargo check --all-targets && npm --prefix web run typecheck"
+test = "cargo test && npm --prefix web run test"

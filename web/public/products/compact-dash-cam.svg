@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8e3ef"/>
+      <stop offset="1" stop-color="#c8bed8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#f8f4ff" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#f8f4ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="300" r="230" fill="url(#glow)"/>
+  <circle cx="655" cy="132" r="58" fill="#ffffff" opacity="0.28"/>
+  <circle cx="122" cy="470" r="88" fill="#ffffff" opacity="0.18"/>
+
+  <g fill="none" stroke="#37323f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="212" y="242" width="376" height="172" rx="36" fill="#fcfbff" fill-opacity="0.9"/>
+    <circle cx="334" cy="328" r="66" fill="#2a2631" stroke="none"/>
+    <circle cx="334" cy="328" r="40" fill="#6c7b91" stroke="none"/>
+    <circle cx="334" cy="328" r="17" fill="#f97316" stroke="none"/>
+    <path d="M482 282h54M482 328h38M482 374h54" stroke="#8e849c" stroke-width="9"/>
+    <path d="M286 242l28-54h112l24 54" fill="#fcfbff" fill-opacity="0.9"/>
+    <path d="M566 282l46-34v150l-46-34" fill="#f97316" fill-opacity="0.85"/>
+  </g>
+</svg>
