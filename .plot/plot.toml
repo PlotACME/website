@@ -1,0 +1,21 @@
+schema = 1
+
+[tools]
+rust = "1.90.0"
+node = "22.23.2"
+
+[services.db]
+protocol = "postgres"
+environment_variables = ["DATABASE_URL"]
+
+[server]
+protocol = "http"
+port = 3000
+
+[tasks]
+install = "cargo fetch && npm --prefix frontend ci"
+build = "npm --prefix frontend run build && cargo build --release"
+start = "scripts/start.sh"
+check = "cargo check --all-targets && npm --prefix frontend run build"
+test = "cargo test"
+lint = "cargo clippy --all-targets -- -D warnings && npm --prefix frontend run lint"
