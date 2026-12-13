@@ -36,7 +36,7 @@ pub struct AppState {
     products_api_url: Option<String>,
     db: Option<Arc<tokio_postgres::Client>>,
     auth: auth::AuthBackend,
-    pub(crate) orders: crate::orders::OrderStore,
+    pub(crate) orders: crate::orders::OrdersClient,
     catalog: Arc<RwLock<Option<CachedCatalog>>>,
 }
 
@@ -70,6 +70,9 @@ impl AppState {
         client: reqwest::Client,
         products_api_url: Option<String>,
         db: Option<Arc<tokio_postgres::Client>>,
+        orders_api_url: Option<String>,
+        orders_api_username: String,
+        orders_api_password: String,
     ) -> Self {
         let user_store = match &db {
             Some(db) => auth::UserStore::from_database(db.clone()),
@@ -81,26 +84,21 @@ impl AppState {
             }
         };
 
-        let order_store = match &db {
-            Some(db) => crate::orders::OrderStore::from_database(db.clone()),
-            None => {
-                tracing::warn!("DATABASE_URL is not set; orders are stored in memory");
-                crate::orders::OrderStore::in_memory()
-            }
-        };
+        let orders = crate::orders::OrdersClient::new(
+            client.clone(),
+            orders_api_url,
+            orders_api_username,
+            orders_api_password,
+        );
 
         Self {
             client,
             products_api_url,
             db,
             auth: auth::AuthBackend::new(user_store),
-            orders: order_store,
+            orders,
             catalog: Arc::new(RwLock::new(None)),
         }
-    }
-
-    pub(crate) async fn products(&self) -> Vec<Product> {
-        self.catalog().await.products
     }
 
     async fn catalog(&self) -> CatalogSnapshot {
@@ -213,11 +211,6 @@ pub async fn connect_database(url: &str) -> Option<Arc<tokio_postgres::Client>> 
         return None;
     }
 
-    if let Err(error) = crate::orders::ensure_schema(&client).await {
-        tracing::warn!(%error, "could not create the orders table");
-        return None;
-    }
-
     Some(Arc::new(client))
 }
 
@@ -300,7 +293,7 @@ async fn health(State(state): State<AppState>) -> Json<Value> {
         "productsApi": state.products_api_url.is_some(),
         "catalogCache": state.db.is_some(),
         "userStore": if state.auth.store().is_persistent() { "postgres" } else { "memory" },
-        "orderStore": if state.orders.is_persistent() { "postgres" } else { "memory" }
+        "ordersApi": state.orders.is_configured()
     }))
 }
 

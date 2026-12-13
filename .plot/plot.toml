@@ -9,6 +9,11 @@ protocol = "rest"
 port = 8080
 environment_variables = ["PRODUCTS_API_URL"]
 
+[services.orders_api]
+protocol = "rest"
+port = 3000
+environment_variables = ["ORDERS_API_URL"]
+
 [services.db]
 protocol = "postgres"
 environment_variables = ["DATABASE_URL"]

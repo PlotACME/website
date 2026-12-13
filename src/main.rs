@@ -29,6 +29,14 @@ async fn main() -> anyhow::Result<()> {
         .ok()
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty());
+    let orders_api_url = env::var("ORDERS_API_URL")
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
+    let orders_api_username =
+        env::var("ORDERS_API_USERNAME").unwrap_or_else(|_| "manager".to_string());
+    let orders_api_password =
+        env::var("ORDERS_API_PASSWORD").unwrap_or_else(|_| "acme123".to_string());
     let database_url = env::var("DATABASE_URL")
         .ok()
         .map(|value| value.trim().to_string())
@@ -43,9 +51,16 @@ async fn main() -> anyhow::Result<()> {
         .timeout(Duration::from_secs(8))
         .user_agent("acme-website/0.1")
         .build()
-        .context("could not build the Products API client")?;
+        .context("could not build the HTTP client")?;
 
-    let state = api::AppState::new(client, products_api_url, db);
+    let state = api::AppState::new(
+        client,
+        products_api_url,
+        db,
+        orders_api_url,
+        orders_api_username,
+        orders_api_password,
+    );
     let app = api::router(state);
     let listener = TcpListener::bind((host.as_str(), port))
         .await
