@@ -1,6 +1,7 @@
 mod api;
 mod auth;
 mod catalog;
+mod orders;
 
 use std::{env, time::Duration};
 
