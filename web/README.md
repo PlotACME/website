@@ -1,6 +1,10 @@
 # ACME Product Browser — Web UI
 
-React + TypeScript + Vite frontend for the ACME Product Browser. It is served by the Rust/Axum server in the repository root, which also provides the `/api/products` endpoints.
+React + TypeScript + Vite frontend for the ACME Product Browser. It is served by the Rust/Axum server in the repository root, which provides the catalog and authentication endpoints.
+
+## Authentication
+
+`/login` and `/register` use the server's `/api/auth` endpoints. Sessions are kept in an HttpOnly cookie, and the header reflects the signed-in user with a sign-out action.
 
 ## Development
 

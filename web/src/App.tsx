@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { AuthPage } from '@/pages/auth-page'
 import { CatalogPage } from '@/pages/catalog-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { ProductDetailPage } from '@/pages/product-detail-page'
@@ -13,6 +14,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/products/:id" element={<ProductDetailPage />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
