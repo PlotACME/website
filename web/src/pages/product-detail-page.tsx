@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, PackageOpen, ShoppingBag, Star } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, PackageOpen, Star } from 'lucide-react'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -17,7 +17,6 @@ import { ProductCard } from '@/components/product-card'
 import { ProductImage } from '@/components/product-image'
 import { fetchCatalog, fetchProduct } from '@/lib/api'
 import { formatPrice, type Product } from '@/lib/catalog'
-import { useCart } from '@/lib/cart-context'
 
 type ProductLoadResult =
   | { id: string; product: Product; catalog: Product[] }
@@ -27,10 +26,8 @@ const EMPTY_PRODUCTS: Product[] = []
 
 export function ProductDetailPage() {
   const { id = '' } = useParams()
-  const { add } = useCart()
   const [result, setResult] = useState<ProductLoadResult | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [added, setAdded] = useState(false)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -55,12 +52,6 @@ export function ProductDetailPage() {
 
     return () => controller.abort()
   }, [id, reloadKey])
-
-  useEffect(() => {
-    if (!added) return
-    const timeout = window.setTimeout(() => setAdded(false), 1800)
-    return () => window.clearTimeout(timeout)
-  }, [added])
 
   const currentResult = result?.id === id ? result : null
   const product = currentResult && 'product' in currentResult ? currentResult.product : null
@@ -212,25 +203,11 @@ export function ProductDetailPage() {
             </dl>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button
-                type="button"
-                size="lg"
-                className="h-11 rounded-xl px-6"
-                disabled={!inStock}
-                onClick={() => {
-                  add(product)
-                  setAdded(true)
-                }}
-              >
-                {added ? (
-                  <CheckCircle2 className="size-4" aria-hidden="true" />
-                ) : (
-                  <ShoppingBag className="size-4" aria-hidden="true" />
-                )}
-                {added ? 'Added to bag' : 'Add to bag'}
+              <Button asChild size="lg" className="h-11 rounded-xl px-6">
+                <Link to="/">Continue browsing</Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="h-11 rounded-xl px-6">
-                <Link to="/checkout">Go to checkout</Link>
+                <Link to="/">View all products</Link>
               </Button>
             </div>
             <p className="mt-4 text-xs leading-5 text-stone-500">
