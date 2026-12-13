@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
-import { LogIn, LogOut, ShoppingBag, UserRound } from 'lucide-react'
+import { LogIn, LogOut, UserRound } from 'lucide-react'
+import { CartSheet } from '@/components/cart-sheet'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth-context'
 import { cn } from 'cn'
@@ -26,7 +27,7 @@ export function SiteHeader() {
             <span className="text-base font-semibold tracking-[0.18em] text-stone-950">
               ACME
             </span>
-            <span className="mt-1 text-[0.65rem] font-medium tracking-[0.2em] text-stone-500 uppercase">
+            <span className="mt-1 hidden text-[0.65rem] font-medium tracking-[0.2em] text-stone-500 uppercase sm:block">
               Product Browser
             </span>
           </span>
@@ -37,7 +38,7 @@ export function SiteHeader() {
             to="/"
             className={({ isActive }) =>
               cn(
-                'rounded-full px-4 py-2 text-sm font-medium transition-colors',
+                'hidden rounded-full px-4 py-2 text-sm font-medium transition-colors sm:inline-flex',
                 isActive
                   ? 'bg-orange-50 text-orange-700'
                   : 'text-stone-600 hover:bg-stone-100 hover:text-stone-950',
@@ -46,11 +47,23 @@ export function SiteHeader() {
           >
             Products
           </NavLink>
-          <span className="ml-1 hidden items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-3 py-2 text-xs font-medium text-stone-600 sm:flex">
-            <ShoppingBag className="size-3.5 text-primary" aria-hidden="true" />
-            Product catalog
-          </span>
+          {user && (
+            <NavLink
+              to="/orders"
+              className={({ isActive }) =>
+                cn(
+                  'rounded-full px-4 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-orange-50 text-orange-700'
+                    : 'text-stone-600 hover:bg-stone-100 hover:text-stone-950',
+                )
+              }
+            >
+              Orders
+            </NavLink>
+          )}
 
+          <CartSheet />
           <span className="mx-1 hidden h-6 w-px bg-stone-200 sm:block" aria-hidden="true" />
 
           {isLoading ? (
@@ -67,9 +80,10 @@ export function SiteHeader() {
                 size="sm"
                 className="rounded-full text-stone-600"
                 onClick={handleLogout}
+                aria-label="Sign out"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
-                Sign out
+                <span className="hidden sm:inline">Sign out</span>
               </Button>
             </div>
           ) : (

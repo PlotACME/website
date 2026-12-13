@@ -36,6 +36,7 @@ pub struct AppState {
     products_api_url: Option<String>,
     db: Option<Arc<tokio_postgres::Client>>,
     auth: auth::AuthBackend,
+    pub(crate) orders: crate::orders::OrdersClient,
     catalog: Arc<RwLock<Option<CachedCatalog>>>,
 }
 
@@ -69,6 +70,9 @@ impl AppState {
         client: reqwest::Client,
         products_api_url: Option<String>,
         db: Option<Arc<tokio_postgres::Client>>,
+        orders_api_url: Option<String>,
+        orders_api_username: String,
+        orders_api_password: String,
     ) -> Self {
         let user_store = match &db {
             Some(db) => auth::UserStore::from_database(db.clone()),
@@ -80,11 +84,19 @@ impl AppState {
             }
         };
 
+        let orders = crate::orders::OrdersClient::new(
+            client.clone(),
+            orders_api_url,
+            orders_api_username,
+            orders_api_password,
+        );
+
         Self {
             client,
             products_api_url,
             db,
             auth: auth::AuthBackend::new(user_store),
+            orders,
             catalog: Arc::new(RwLock::new(None)),
         }
     }
@@ -280,7 +292,8 @@ async fn health(State(state): State<AppState>) -> Json<Value> {
         "status": "ok",
         "productsApi": state.products_api_url.is_some(),
         "catalogCache": state.db.is_some(),
-        "userStore": if state.auth.store().is_persistent() { "postgres" } else { "memory" }
+        "userStore": if state.auth.store().is_persistent() { "postgres" } else { "memory" },
+        "ordersApi": state.orders.is_configured()
     }))
 }
 
@@ -316,6 +329,11 @@ pub fn router(state: AppState) -> Router {
         .route("/api/health", get(health))
         .route("/api/products", get(list_products))
         .route("/api/products/{id}", get(get_product))
+        .route(
+            "/api/orders",
+            get(crate::orders::list_orders).post(crate::orders::create_order),
+        )
+        .route("/api/orders/{id}", get(crate::orders::get_order))
         .route("/api/auth/session", get(auth::session))
         .route("/api/auth/login", post(auth::login))
         .route("/api/auth/register", post(auth::register))
