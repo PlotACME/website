@@ -36,7 +36,6 @@ pub struct AppState {
     products_api_url: Option<String>,
     db: Option<Arc<tokio_postgres::Client>>,
     auth: auth::AuthBackend,
-    pub(crate) orders: crate::orders::OrderStore,
     catalog: Arc<RwLock<Option<CachedCatalog>>>,
 }
 
@@ -81,26 +80,13 @@ impl AppState {
             }
         };
 
-        let order_store = match &db {
-            Some(db) => crate::orders::OrderStore::from_database(db.clone()),
-            None => {
-                tracing::warn!("DATABASE_URL is not set; orders are stored in memory");
-                crate::orders::OrderStore::in_memory()
-            }
-        };
-
         Self {
             client,
             products_api_url,
             db,
             auth: auth::AuthBackend::new(user_store),
-            orders: order_store,
             catalog: Arc::new(RwLock::new(None)),
         }
-    }
-
-    pub(crate) async fn products(&self) -> Vec<Product> {
-        self.catalog().await.products
     }
 
     async fn catalog(&self) -> CatalogSnapshot {
@@ -213,11 +199,6 @@ pub async fn connect_database(url: &str) -> Option<Arc<tokio_postgres::Client>> 
         return None;
     }
 
-    if let Err(error) = crate::orders::ensure_schema(&client).await {
-        tracing::warn!(%error, "could not create the orders table");
-        return None;
-    }
-
     Some(Arc::new(client))
 }
 
@@ -299,8 +280,7 @@ async fn health(State(state): State<AppState>) -> Json<Value> {
         "status": "ok",
         "productsApi": state.products_api_url.is_some(),
         "catalogCache": state.db.is_some(),
-        "userStore": if state.auth.store().is_persistent() { "postgres" } else { "memory" },
-        "orderStore": if state.orders.is_persistent() { "postgres" } else { "memory" }
+        "userStore": if state.auth.store().is_persistent() { "postgres" } else { "memory" }
     }))
 }
 
@@ -336,11 +316,6 @@ pub fn router(state: AppState) -> Router {
         .route("/api/health", get(health))
         .route("/api/products", get(list_products))
         .route("/api/products/{id}", get(get_product))
-        .route(
-            "/api/orders",
-            get(crate::orders::list_orders).post(crate::orders::create_order),
-        )
-        .route("/api/orders/{id}", get(crate::orders::get_order))
         .route("/api/auth/session", get(auth::session))
         .route("/api/auth/login", post(auth::login))
         .route("/api/auth/register", post(auth::register))
