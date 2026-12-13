@@ -22,6 +22,18 @@ cargo build --release
 
 The app is served at `http://localhost:3000`.
 
+The Orders API is a separate ACME-ERP service. For local checkout, run ERP on a free port and point the website at it:
+
+```bash
+# in the erp-system repository
+PORT=3100 ./scripts/start.sh
+
+# in this repository
+ORDERS_API_URL=http://localhost:3100 ./scripts/start.sh
+```
+
+The website uses the ERP demo service account (`manager` / `acme123`) when `ORDERS_API_USERNAME` and `ORDERS_API_PASSWORD` are not set.
+
 ## Configuration
 
 | Variable | Purpose |
